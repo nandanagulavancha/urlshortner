@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>URL Shortener</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 80px;
+            background-color: #f5f6fa;
+        }
+        h2 {
+            color: #2f3640;
+        }
+        input, button {
+            padding: 10px;
+            font-size: 1rem;
+            margin: 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+        button {
+            background-color: #00a8ff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0097e6;
+        }
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        a {
+            color: #273c75;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<h2>🔗 Simple URL Shortener</h2>
+
+<form id="shortForm">
+    <input type="url" id="url" placeholder="Enter long URL" required>
+    <input type="text" id="id" placeholder="Custom ID (optional)">
+    <button type="submit">Shorten</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const presetId = params.get("id");
+    if (presetId) {
+        document.getElementById("id").value = presetId;
+    }
+
+    document.getElementById('shortForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const url = document.getElementById('url').value.trim();
+        const id = document.getElementById('id').value.trim();
+        const resultDiv = document.getElementById('result');
+
+        if (!url) {
+            alert("Please enter a valid URL!");
+            return;
+        }
+
+        const query = new URLSearchParams({ url });
+        if (id) query.append('id', id);
+
+        resultDiv.innerHTML = "⏳ Creating short URL...";
+
+        try {
+            const response = await fetch('/create?' + query.toString(), {
+                method: 'POST'
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || "Failed to create short URL");
+            }
+
+            const data = await response.json();
+            const shortUrl = `${window.location.origin}/${data.id}`;
+
+            resultDiv.innerHTML = `
+                ✅ Shortened URL:<br>
+                <a href="${shortUrl}" target="_blank">${shortUrl}</a>
+            `;
+        } catch (err) {
+            resultDiv.innerHTML = `❌ Error: Already Exists`;
+        }
+    });
+</script>
+
+
+</body>
+</html>
